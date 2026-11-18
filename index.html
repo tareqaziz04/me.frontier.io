@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f3a6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="交通費">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>交通費申請書 – Entry</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="top"><div class="top-in">
+  <div class="logo"><img src="logo.png" alt="Frontier security"></div>
+  <div class="ttl"><b>交通費申請書</b><small>Transport expense entry</small></div>
+  <div class="who"><span id="who"></span><button class="s" id="lo">Logout</button></div>
+</div></div>
+
+<!-- Login, create account and forgot PIN -->
+<div id="login" class="login" style="display:none"><div class="login-card">
+  <img class="login-logo" src="logo.png" alt="Frontier security">
+  <h2 id="lg-title">Login</h2>
+
+  <label>Name</label>
+  <input id="lg-name" autocomplete="username" autocapitalize="off" autocorrect="off">
+
+  <div id="lg-pinbox">
+    <label id="lg-pinlbl">PIN (your password, 4+ digits)</label>
+    <div class="pw">
+      <input id="lg-pin" type="password" inputmode="numeric" autocomplete="current-password">
+      <button type="button" class="s eye" id="lg-eye" aria-label="Show or hide PIN">👁</button>
+    </div>
+  </div>
+
+  <div id="lg-reg" style="display:none">
+    <label>Nearby station (required)</label>
+    <input id="lg-station" placeholder="例: 吉祥寺">
+    <label>Email (the OTP is sent here)</label>
+    <input id="lg-mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off">
+  </div>
+
+  <div id="lg-otpbox" style="display:none">
+    <label>OTP (6 digits from your email)</label>
+    <input id="lg-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  </div>
+  <div id="lg-newbox" style="display:none">
+    <label>New PIN (4+ digits)</label>
+    <input id="lg-newpin" type="password" inputmode="numeric" autocomplete="new-password">
+  </div>
+
+  <label class="chk" id="lg-remrow"><input type="checkbox" id="lg-rem"> Remember me on this device</label>
+
+  <div class="r"><button id="lg-go">Login</button></div>
+  <div class="lk">
+    <button class="lnk" id="lg-forgot">Forgot your password?</button>
+    <button class="lnk" id="lg-mode">New user? Create account</button>
+  </div>
+  <div id="lg-msg"></div>
+</div></div>
+
+<!-- Read-only summary (name from login, station from registration, month from the entries) -->
+<div class="me"><div class="me-in" id="me" style="display:none">
+  <span>👤 <b id="me-name"></b></span>
+  <span>🚉 <b id="me-st"></b> <button class="lnk" id="me-edit" aria-label="Change nearby station">✎</button></span>
+  <span>📅 <b id="me-ym"></b></span>
+</div></div>
+
+<div class="w">
+  <!-- Paste a message to auto-fill (hides after Fill form) -->
+  <div class="c">
+    <div class="cth"><div class="ct">メッセージを貼り付け · Paste message</div><button class="s" id="pm-toggle">▲ Hide</button></div>
+    <div id="pm-body">
+      <textarea id="pm-text" rows="5" placeholder="LINE / メッセージをここに貼り付け"></textarea>
+      <div id="pm-prev" style="display:none">
+        <div class="pr"><div class="pi"><label>日付 (Date)</label><input type="date" id="pm-date"></div><span class="chip" id="pm-c-date"></span></div>
+        <div class="pr"><div class="pi"><label>会社名 (Company)</label><input id="pm-co"></div><span class="chip" id="pm-c-co"></span></div>
+        <div class="pr"><div class="pi"><label>現場住所 (Site address)</label><input id="pm-ad"></div><span class="chip" id="pm-c-ad"></span></div>
+        <div class="pnote">区間 and 金額 are not in the message, add them below.</div>
+        <div class="r"><button class="s" id="pm-clear">Clear</button><button id="pm-fill" style="flex:2">Fill form</button></div>
+      </div>
+      <div id="pm-msg" class="sync"></div>
+    </div>
+  </div>
+
+  <!-- New entry -->
+  <div class="c">
+    <div class="ct">New entry</div>
+    <div class="g">
+      <div class="f"><label>日付 (Date)</label><input type="date" id="d"></div>
+      <div><label>会社名 (Company)</label><input id="co"></div>
+      <div><label>現場住所 (Site address)</label><input id="ad"></div>
+      <div><label>区間 – From</label><input id="fr"></div>
+      <div><label>区間 – To</label><input id="to"></div>
+      <div class="f"><label>金額 (Yen)</label><input id="am" inputmode="numeric"></div>
+    </div>
+    <div class="r"><button id="sv">Save</button><button class="s" id="cl" style="display:none">Cancel</button></div>
+    <div id="msg"></div>
+  </div>
+
+  <!-- Saved data: read from Google Sheets on demand -->
+  <div class="c">
+    <div class="ct">Saved data</div>
+    <div class="g">
+      <div><label>From</label><input type="date" id="rf"></div>
+      <div><label>To</label><input type="date" id="rt"></div>
+    </div>
+    <div class="rngs">
+      <button class="s" data-rng="month">This month</button>
+      <button class="s" data-rng="last">Last month</button>
+      <button class="s" data-rng="3m">Last 3 months</button>
+      <button class="s" data-rng="year">This year</button>
+    </div>
+    <div class="r"><button id="sb">Search</button><button class="s" id="pd">Download PDF</button></div>
+    <div id="tmsg" class="sync"></div>
+    <div class="tot" id="tt"></div>
+    <div id="tbl"></div>
+    <button class="s dg" id="ca" style="display:none;margin:14px 0 4px;width:100%"></button>
+    <div id="sync" class="sync"></div>
+  </div>
+</div>
+
+<div id="stage"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
